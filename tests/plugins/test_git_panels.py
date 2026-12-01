@@ -17,7 +17,7 @@ from conftest import (
 )
 from legacy import save_json_snapshot
 
-from move_forward import refresh, render
+from move_forward import refresh, render, tags
 from move_forward.db import Database
 from move_forward.page import Badge
 from move_forward.plugins.git.config import GitConfig
@@ -81,7 +81,8 @@ def test_local_work_shows_dirty_worktrees_and_unpushed_branches() -> None:
         (a.name, a.fields)
         for a in items[both].actions
         if a.name not in ("notes/todo_add", "notes/condition_add")
-        and a.group not in ("Importance", "Tags")
+        and a.group != "Importance"
+        and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
     ] == [
         ("git/wip_commit", {"repo": "/src/widgets", "worktree": "/src/widgets"}),
         ("git/push_branch", {"repo": "/src/widgets", "branch": "me/APP-1-branch"}),
@@ -90,7 +91,7 @@ def test_local_work_shows_dirty_worktrees_and_unpushed_branches() -> None:
     assert [
         a.name
         for a in items["me/new: 2 commits, never pushed"].actions
-        if a.group not in ("Importance", "Tags")
+        if a.group != "Importance" and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
     ] == [
         "git/push_branch",
         "notes/ice",

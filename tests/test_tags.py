@@ -208,10 +208,13 @@ def test_a_tag_put_on_by_hand_shows_on_its_items_and_comes_off() -> None:
     assert items
     for item in items:  # the same wherever it's shown
         assert "#garbage-day" in item.badges
-        assert [a.label for a in item.actions if a.group == "Tags"] == [
+        tag_actions = [a for a in item.actions if a.name in {tags.TAG_ACTION, tags.UNTAG_ACTION}]
+        assert [a.label for a in tag_actions] == [
             "Tag",
             "Untag #garbage-day",
         ]
+        # Standalone forms wrap individually in the dashboard action row.
+        assert all(a.group is None for a in tag_actions)
     graph, _ = refresh.stored_graph(db, enabled(config, db, NOW))
     assert [t.refs for t in graph.of_kind(TAG)] == [[Ref(kind="pull_request", id=pr(1).url)]]
     untag = {**fields, "tag": "garbage-day"}

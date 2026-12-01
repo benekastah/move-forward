@@ -22,7 +22,7 @@ from conftest import (
 )
 from pydantic import ValidationError
 
-from move_forward import act_now, panels, render
+from move_forward import act_now, panels, render, tags
 from move_forward.graph import Ref
 from move_forward.page import Action, Badge, Band, Group, Item, Panel, Signals
 from move_forward.plugins.git_stack.models import StackBranch
@@ -252,7 +252,7 @@ def test_todo_parts_carry_their_actions_and_a_done_todo_can_be_kept() -> None:
     assert [
         (a.name, a.checkbox, a.checked)
         for a in part.actions
-        if a.group not in ("Importance", "Tags")
+        if a.group != "Importance" and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
     ] == [
         ("notes/todo_done", True, False),
         ("notes/todo_delete", False, False),
@@ -281,7 +281,7 @@ def test_todo_parts_carry_their_actions_and_a_done_todo_can_be_kept() -> None:
     assert [
         a.name
         for a in panel(dashboard, "notes.todos").items[0].actions
-        if a.group not in ("Importance", "Tags")
+        if a.group != "Importance" and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
     ] == [
         "notes/todo_done",
         "notes/todo_delete",
@@ -377,7 +377,11 @@ def test_todo_links_include_the_tickets_and_prs_only_the_todo_mentions() -> None
     assert part.url == "https://github.com/acme/other/pull/4"
     # An unknown-state PR is not evidence the todo is done.
     assert part.actions[0].suggested is False
-    assert [a.name for a in part.actions if a.group not in ("Importance", "Tags")] == [
+    assert [
+        a.name
+        for a in part.actions
+        if a.group != "Importance" and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
+    ] == [
         "notes/todo_done",
         "notes/todo_delete",
         "notes/todo_link",
@@ -442,7 +446,11 @@ def test_my_prs_tickets_and_entries_get_an_add_todo_field() -> None:
     assert add("notes.todos", "APP-1 Fix") == {"entry": "APP-1 Fix"}
     # Other people's PRs get Snooze and the shared importance choices.
     review = next(i for i in panel(dashboard, "github.reviews_for_me").items)
-    assert [a.name for a in review.actions if a.group not in ("Importance", "Tags")] == [
+    assert [
+        a.name
+        for a in review.actions
+        if a.group != "Importance" and a.name not in (tags.TAG_ACTION, tags.UNTAG_ACTION)
+    ] == [
         "act_now/snooze",
     ]
 

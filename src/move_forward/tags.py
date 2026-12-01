@@ -331,14 +331,12 @@ class Tags:
                     fields=fields,
                     input="#tag",
                     suggestions=self._known,
-                    group="Tags",
                 ),
                 *(
                     Action(
                         name=UNTAG_ACTION,
                         label=f"Untag #{tag}",
                         fields={**fields, "tag": tag},
-                        group="Tags",
                     )
                     for tag in on
                 ),

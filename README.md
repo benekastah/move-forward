@@ -239,7 +239,8 @@ An item's tags come from its tool (a PR's or a ticket's labels: each plugin's pa
 from a `#tag` written in a work entry's title or a todo (not in code), and from me: its Tag
 field, on any item about something (a mail, a ticket, a branch), or `mfd tag`. Each is a `#tag`
 badge, filters the page (below), and has an Untag button, which takes it off whatever put it
-there. One I put on goes for good; one from its tool stays off until the plugin the item is from
+there. The Tag form and each Untag button wrap independently when space is tight.
+One I put on goes for good; one from its tool stays off until the plugin the item is from
 next refreshes, which puts it back if the tool still has it; one from an entry's or a todo's
 text stays off until I Tag it again. A tag I put on stays on finished work (a merged PR, a done
 ticket); what I put on or took off is forgotten once the item is gone (a deleted entry, a
